@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>贝增小馆 · KDS 厨房显示 · 同事测试页</title>
+<meta name="description" content="贝增小馆 KDS 厨房显示系统同事测试页：三个屏入口、测试步骤与版本说明（AI 共创版 2026.12）">
+<style>
+:root{
+  --bg:#0b0e13; --panel:#12171f; --panel2:#161c26; --line:#1f2733; --line2:#2c3644;
+  --text:#eef1f5; --sub:#93a0b4; --dim:#5f6b80;
+  --brand:#FF6A2B; --green:#16A34A; --amber:#F59E0B; --red:#EF4444; --purple:#8B5CF6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--text);-webkit-font-smoothing:antialiased;
+  font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Noto Sans SC",sans-serif;
+  background:
+    radial-gradient(1100px 520px at 88% -12%,rgba(255,106,43,.12),transparent 60%),
+    radial-gradient(900px 480px at -8% 112%,rgba(59,130,246,.09),transparent 60%),
+    var(--bg);
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ===== 顶栏 ===== */
+.top{position:sticky;top:0;z-index:10;background:rgba(11,14,19,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,#FF8A4C,#F45B1C);box-shadow:0 6px 16px rgba(255,106,43,.35);flex:none}
+.top b{font-size:15px;letter-spacing:.3px}
+.ver{margin-left:auto;font-size:12px;font-weight:700;color:#ffb995;background:rgba(255,106,43,.14);border:1px solid rgba(255,106,43,.4);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.linkdoc{font-size:12.5px;color:var(--sub);font-weight:600;padding:6px 12px;border:1px solid var(--line);border-radius:10px;white-space:nowrap}
+.linkdoc:hover{color:#fff;border-color:#3a465a}
+
+/* ===== 首屏 ===== */
+.hero{display:grid;grid-template-columns:1.35fr .65fr;gap:34px;align-items:center;padding:46px 0 30px}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;color:#cfd6e4;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:6px 13px;margin-bottom:16px;letter-spacing:.3px}
+.hero h1{margin:0 0 14px;font-size:46px;line-height:1.15;letter-spacing:1px;font-weight:900}
+.hero h1 em{font-style:normal;color:var(--brand)}
+.lead{margin:0 0 14px;font-size:16px;line-height:1.75;color:#c3ccd9;max-width:600px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}
+.chips li{font-size:12.5px;font-weight:600;color:#aeb9c9;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 26px;border-radius:14px;font-size:16px;font-weight:800;letter-spacing:.5px;transition:.15s}
+.btn.primary{background:linear-gradient(180deg,#FF7A3D,#F45B1C);color:#fff;box-shadow:0 10px 26px rgba(255,106,43,.35)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{border:1px solid var(--line2);color:var(--text);background:rgba(255,255,255,.03)}
+.btn.ghost:hover{border-color:#3f4d63}
+.tip{margin-top:14px;font-size:12.5px;color:var(--dim);line-height:1.7}
+
+.qrcard{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.qrcard .qrbox{background:#fff;border-radius:14px;padding:10px;width:182px;margin:0 auto 12px}
+.qrcard img{width:100%;display:block}
+.qrcard h3{margin:0 0 4px;font-size:15px}
+.qrcard p{margin:0;font-size:12px;color:var(--sub);line-height:1.6}
+
+/* ===== 三屏入口 ===== */
+section.blk{padding:26px 0 8px}
+.blk h2{margin:0 0 6px;font-size:24px;font-weight:900;letter-spacing:.5px}
+.blk .sub{margin:0 0 18px;font-size:13.5px;color:var(--sub);line-height:1.6}
+.screens{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.scr{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+.scr:hover{border-color:rgba(255,106,43,.5);transform:translateY(-2px)}
+.shot{display:block;position:relative;background:#0a0d12;border-bottom:1px solid var(--line)}
+.shot img{display:block;width:100%;aspect-ratio:1000/613;object-fit:cover;object-position:left top}
+.scr .bd{padding:15px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.scr h3{margin:0;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.scr h3 i{font-style:normal;width:22px;height:22px;border-radius:7px;background:rgba(255,106,43,.18);color:#ffb48a;font-size:12px;font-weight:900;display:grid;place-items:center;flex:none}
+.scr p{margin:0;font-size:13px;line-height:1.7;color:#b6c1d0;flex:1}
+.scr .go{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#ffb08a;margin-top:4px}
+.scr .go:hover{color:#fff}
+.scr .go em{font-style:normal;font-size:11px;font-weight:700;color:var(--dim);margin-left:auto}
+
+/* ===== 测试步骤 ===== */
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;counter-reset:st;margin:0;padding:0;list-style:none}
+.steps li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px 16px 15px 58px;font-size:13.5px;line-height:1.7;color:#c3ccd9}
+.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:15px;top:15px;width:28px;height:28px;border-radius:9px;background:rgba(255,106,43,.16);border:1px solid rgba(255,106,43,.4);color:#ffb48a;font-size:14px;font-weight:900;display:grid;place-items:center}
+.steps b{color:#fff;font-weight:800}
+.ask{margin-top:14px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);border-radius:14px;padding:13px 16px;font-size:13.5px;line-height:1.7;color:#ddd5fb}
+.ask b{color:#fff}
+
+/* ===== 版本说明 ===== */
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 8px;display:grid;gap:10px}
+.notes div{display:flex;gap:10px;font-size:13.5px;line-height:1.7;color:#b6c1d0}
+.notes i{font-style:normal;color:var(--brand);font-weight:900;flex:none}
+.notes b{color:#fff}
+.foot{padding:28px 0 40px;text-align:center;font-size:12px;color:var(--dim);letter-spacing:.4px}
+
+/* ===== 响应式 ===== */
+@media (max-width:940px){
+  .hero{grid-template-columns:1fr;gap:22px;padding:30px 0 18px}
+  .hero h1{font-size:34px}
+  .qrcard{display:flex;align-items:center;gap:16px;text-align:left;padding:14px 16px}
+  .qrcard .qrbox{width:120px;margin:0;flex:none}
+  .screens{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .top .wrap{height:54px;gap:8px}
+  .top b{font-size:13.5px}
+  .ver{font-size:11px;padding:4px 9px}
+  .linkdoc{display:none}
+  .hero h1{font-size:29px}
+  .lead{font-size:14.5px}
+  .btn{height:46px;font-size:14.5px;padding:0 18px}
+  .btn.primary{width:100%;justify-content:center}
+  .qrcard{flex-direction:column;text-align:center}
+  .qrcard .qrbox{width:140px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">🍳</div>
+    <b>贝增小馆 · KDS 厨房显示</b>
+    <a class="ver">AI 共创版 · 2026.12</a>
+    <a class="linkdoc" href="#how">测试步骤</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <!-- ===== 首屏 ===== -->
+    <section class="hero">
+      <div>
+        <div class="pill">厨房大屏 · 出餐口屏 · 店长手机端</div>
+        <h1>厨房显示系统 <em>KDS</em></h1>
+        <p class="lead">一套把「订单上屏 → 划单出餐 → 出餐口核对 → 店长手机看板」打通的厨房显示界面；AI 预警可一键开关，方便对比有无 AI 的差别。</p>
+        <ul class="chips">
+          <li>状态色带订单卡</li>
+          <li>倒计时进度条</li>
+          <li>整单 / 按档口划单</li>
+          <li>一键催菜 · 召回</li>
+          <li>全单汇总 · 售罄</li>
+          <li>AI 超时预测</li>
+        </ul>
+        <div class="cta">
+          <a class="btn primary" href="https://icnvwz349tvn.doubao.link/app/app_17mq5d2r5y8#kitchen" target="_blank" rel="noopener">进入电脑版（厨房大屏） →</a>
+          <a class="btn ghost" href="#how">看测试步骤（6 步）</a>
+        </div>
+        <p class="tip">建议用电脑打开（1440 / 1920 宽效果最佳）；手机上打开会自动进入「店长手机端」，也可以扫右侧二维码直接看。</p>
+      </div>
+      <div class="qrcard">
+        <div class="qrbox"><img src="assets/kds-phone-qr.png" alt="店长手机端二维码"></div>
+        <div>
+          <h3>📱 手机扫码看店长端</h3>
+          <p>手机相机 / 浏览器扫码；微信内请点右上角「在浏览器打开」</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 三屏入口 ===== -->
+    <section class="blk" id="screens">
+      <h2>三块屏，各看各的</h2>
+      <p class="sub">点任意一张截图即可直接打开对应的屏；三个屏共用同一批订单，划单后出餐口和手机端会同步变化。</p>
+      <div class="screens">
+        <a class="scr" href="https://icnvwz349tvn.doubao.link/app/app_17mq5d2r5y8#kitchen" target="_blank" rel="noopener">
+          <div class="shot"><img src="assets/kds/shot-kitchen.jpg" alt="厨房大屏"></div>
+          <div class="bd">
+            <h3><i>1</i>厨房大屏</h3>
+            <p>订单卡顶部色带表示状态（绿 → 黄 → 橙 → 红），左侧是倒计时进度条；点菜划单、整单出餐、按档口分屏、全单汇总、售罄、AI 预警。</p>
+            <span class="go">打开厨房大屏 → <em>电脑看最全</em></span>
+          </div>
+        </a>
+        <a class="scr" href="https://icnvwz349tvn.doubao.link/app/app_17mq5d2r5y8#expo" target="_blank" rel="noopener">
+          <div class="shot"><img src="assets/kds/shot-expo.jpg" alt="出餐口屏"></div>
+          <div class="bd">
+            <h3><i>2</i>出餐口屏</h3>
+            <p>三栏：待齐单 / 齐单待取 / 已交付。核对哪道还没齐、一键催菜、交付时记下出餐用时，右上角给出「建议先出谁」。</p>
+            <span class="go">打开出餐口屏 → <em>传菜口用</em></span>
+          </div>
+        </a>
+        <a class="scr" href="https://icnvwz349tvn.doubao.link/app/app_17mq5d2r5y8#phone" target="_blank" rel="noopener">
+          <div class="shot"><img src="assets/kds/shot-phone.jpg" alt="店长手机端"></div>
+          <div class="bd">
+            <h3><i>3</i>店长手机端</h3>
+            <p>在制单 / 待取 / 超时 / 最长等待 / 平均出餐，AI 预警、在制订单、档口负荷、今日慢菜 TOP3，还有「催最慢的一单」。</p>
+            <span class="go">打开店长手机端 → <em>手机看更顺</em></span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== 测试步骤 ===== -->
+    <section class="blk" id="how">
+      <h2>给测试同事：请按这 6 步走一遍</h2>
+      <p class="sub">大约 3 分钟。每步只用点几下，主要看「结果是否符合预期」。</p>
+      <ol class="steps">
+        <li><b>看进单</b>：打开厨房大屏等十几秒，新订单会自动加进来（约 7–12 秒一单），卡片顶部色带会随等待时间从绿变黄、变橙、变红。</li>
+        <li><b>单菜划单</b>：点卡片里任意一道菜，应划线变灰并打勾；点右上角「↩ 召回」，应恢复成未划状态。</li>
+        <li><b>整单出餐</b>：点某张卡片底部橙色「划单出餐」，该单应从厨房大屏消失；切到「出餐口屏」，它应出现在「齐单待取」。</li>
+        <li><b>出餐口交付</b>：在出餐口屏点「已交付」，该单应进入「已交付」栏并显示用时；再回「店长手机端」看数字是否跟着变。</li>
+        <li><b>AI 开关</b>：点右上角「✦ AI 预警」关掉再打开，对比卡片上的 AI 提示条、右侧 AI 助手和出餐口「建议先出谁」的差别。</li>
+        <li><b>其他功能</b>：档口 Tab（炒锅 / 烧烤 / 凉菜 / 主食 / 吧台）筛选；右侧「全单汇总」点「售罄 / 恢复」；最后可点「↺ 重置」回到初始订单。</li>
+      </ol>
+      <div class="ask"><b>发现问题怎么反馈：</b>截一张图，附一句「在哪个屏、点了什么、原本期待看到什么、实际看到什么」，直接发我即可。</div>
+    </section>
+
+    <!-- ===== 版本说明 ===== -->
+    <section class="blk" id="notes">
+      <h2>当前版本说明</h2>
+      <div class="notes">
+        <div><i>•</i><span><b>数据为模拟数据</b>：订单、菜品、出餐时长由页面自动生成，用于验证界面和流程；不接 POS / 收银，也不会写入数据库。</span></div>
+        <div><i>•</i><span><b>刷新即还原</b>：刷新页面或点「↺ 重置」会回到初始订单；页面不保存操作记录。</span></div>
+        <div><i>•</i><span><b>打开方式</b>：电脑浏览器效果最完整（厨房大屏 / 出餐口屏）；手机浏览器会自动进入「店长手机端」。微信内打不开时，点右上角「…」→「在浏览器打开」。</span></div>
+      </div>
+    </section>
+
+    <div class="foot">贝增小馆 · KDS 厨房显示 · AI 共创版 2026.12</div>
+  </div>
+</main>
+
+</body>
+</html>
