@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>贝增小馆 · KDS 厨房显示系统</title>
+<meta name="description" content="贝增小馆 KDS 厨房显示系统：厨房大屏 / 出餐口屏 / 店长手机端，AI 共创版 2026.12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FF6A2B'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%8D%B3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#0b0e13; --bg2:#10141b; --panel:#12171f; --panel2:#161c26; --line:#1f2733; --line2:#2b3544;
+  --text:#eef1f5; --sub:#93a0b4; --dim:#5f6b80;
+  --brand:#FF6A2B; --green:#16A34A; --amber:#F59E0B; --red:#EF4444; --blue:#3B82F6; --purple:#8B5CF6;
+  --ink:#0f1520; --ink2:#5b6678; --ink3:#8a94a6;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden;
+  background:
+    radial-gradient(1100px 520px at 88% -12%,rgba(255,106,43,.10),transparent 60%),
+    radial-gradient(900px 480px at -8% 112%,rgba(59,130,246,.08),transparent 60%),
+    var(--bg);
+}
+button{font-family:inherit}
+[hidden]{display:none!important}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* ===================== 顶栏 ===================== */
+.appbar{display:flex;align-items:center;gap:16px;padding:10px 20px;background:rgba(11,14,19,.78);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.055);flex-wrap:wrap;position:relative;z-index:20;flex:none}
+.brand{display:flex;align-items:center;gap:11px;flex:none}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#FF8A4C,#F45B1C);box-shadow:0 6px 18px rgba(255,106,43,.35)}
+.brand-t b{display:block;font-size:15.5px;letter-spacing:.3px;line-height:1.2}
+.brand-t span{display:block;font-size:11px;color:var(--sub);margin-top:3px;letter-spacing:.4px}
+.views{display:flex;gap:3px;background:rgba(255,255,255,.055);padding:4px;border-radius:13px;flex:none}
+.views button{border:0;background:transparent;color:var(--sub);font-size:13px;font-weight:700;padding:8px 15px;border-radius:10px;cursor:pointer;transition:.15s;letter-spacing:.3px}
+.views button:hover{color:var(--text)}
+.views button.on{background:linear-gradient(180deg,#FF7A3D,#F45B1C);color:#fff;box-shadow:0 4px 14px rgba(255,106,43,.35)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tools button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--sub);font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap;letter-spacing:.2px}
+.tools button:hover{color:var(--text);border-color:#3a465a}
+.tools button.sw.on{color:#fff;border-color:rgba(255,106,43,.55);background:rgba(255,106,43,.15)}
+.tools button.sw[data-sw="ai"].on{color:#d9ccff;border-color:rgba(139,92,246,.55);background:rgba(139,92,246,.17)}
+.clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;letter-spacing:1px;margin-left:8px;color:#fff;min-width:94px;text-align:right}
+
+/* ===================== 视图容器 ===================== */
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none;flex-direction:column;min-height:0}
+.view.on{display:flex}
+
+/* ===================== 运营条（档口 + KPI） ===================== */
+.opsbar{display:flex;align-items:center;gap:14px;padding:14px 20px 12px;flex:none;flex-wrap:wrap}
+.st-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.st-tab{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:#c6cfdd;font-size:14.5px;font-weight:800;cursor:pointer;transition:.15s;white-space:nowrap;letter-spacing:.3px}
+.st-tab .ic{font-size:16px;line-height:1}
+.st-tab i{font-style:normal;font-size:12px;font-weight:800;background:rgba(255,255,255,.09);border-radius:7px;padding:2px 8px;color:#fff;font-variant-numeric:tabular-nums}
+.st-tab:hover{border-color:#3a465a;color:#fff}
+.st-tab.on{background:linear-gradient(180deg,#FF7A3D,#F45B1C);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(255,106,43,.32)}
+.st-tab.on i{background:rgba(0,0,0,.2)}
+.kpis{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:7px 4px;margin-left:auto}
+.k{display:flex;align-items:baseline;gap:7px;padding:3px 16px;border-right:1px solid var(--line);white-space:nowrap}
+.k:last-child{border-right:0}
+.k span{font-size:11.5px;color:var(--sub);font-weight:600;letter-spacing:.4px}
+.k b{font-size:22px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1}
+.k.alert b{color:#fca5a5}
+.k.alert span{color:#f87171}
+
+/* ===================== 厨房大屏 ===================== */
+.kitchen-body{flex:1;min-height:0;display:flex;gap:16px;padding:0 20px 18px}
+.board{flex:1;min-width:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(296px,1fr));grid-auto-rows:max-content;gap:16px;align-content:start;padding:2px 4px 8px 2px}
+.board::-webkit-scrollbar,.side::-webkit-scrollbar,.expo-list::-webkit-scrollbar{width:8px}
+.board::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb,.expo-list::-webkit-scrollbar-thumb{background:#2a3344;border-radius:8px}
+.empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:80px 20px;color:var(--sub);text-align:center;border:1px dashed var(--line);border-radius:20px}
+.empty-ic{font-size:42px;opacity:.8}
+.empty b{font-size:18px;color:var(--text)}
+.empty span{font-size:13.5px;line-height:1.6}
+
+/* 订单卡（白卡 + 状态色顶带） */
+.tk{display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.42);animation:pop .26s ease;position:relative;min-height:230px}
+.tk[data-risk="late"]{box-shadow:0 0 0 3px rgba(239,68,68,.9),0 16px 36px rgba(0,0,0,.42);animation:latePulse 1.2s ease-in-out infinite}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes latePulse{0%,100%{box-shadow:0 0 0 3px rgba(239,68,68,.9),0 16px 36px rgba(0,0,0,.42)}50%{box-shadow:0 0 0 6px rgba(239,68,68,.35),0 16px 36px rgba(0,0,0,.42)}}
+@keyframes blink{50%{opacity:.5}}
+@keyframes livePulse{50%{opacity:.35}}
+.tk-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px 12px;color:#fff}
+.tk[data-risk="ok"] .tk-top{background:linear-gradient(135deg,#14532D,#15803D)}
+.tk[data-risk="watch"] .tk-top{background:linear-gradient(135deg,#78350F,#B45309)}
+.tk[data-risk="risk"] .tk-top{background:linear-gradient(135deg,#7C2D12,#C2410C)}
+.tk[data-risk="late"] .tk-top{background:linear-gradient(135deg,#7F1D1D,#B91C1C)}
+.tk-table{font-size:34px;font-weight:900;line-height:1;letter-spacing:.5px}
+.tk-type{font-size:12.5px;font-weight:600;opacity:.94;margin-top:5px;letter-spacing:.2px}
+.tk-when{text-align:right;flex:none}
+.tk-timer{font-size:31px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.tk-timer.to{animation:blink 1s steps(2) infinite}
+.tk-due{font-size:11.5px;font-weight:600;opacity:.88;margin-top:6px}
+.tk-prog{height:4px;background:#e9edf2;flex:none}
+.tk-prog i{display:block;height:100%;background:#16A34A;transition:width .5s linear}
+.tk[data-risk="watch"] .tk-prog i{background:#F59E0B}
+.tk[data-risk="risk"] .tk-prog i{background:#F97316}
+.tk[data-risk="late"] .tk-prog i{background:#EF4444}
+.tk-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 14px;background:#f7f8fa;border-bottom:1px solid #eceff3;font-size:12px;color:#6b7688;font-weight:700}
+.tk-flags{display:flex;gap:5px}
+.flag{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:.6px}
+.flag.new{background:#DBEAFE;color:#1D4ED8}
+.flag.urg{background:#FEE2E2;color:#B91C1C}
+.tk-ai{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:8px 14px;background:#f4f1ff;border-bottom:1px solid #e8e2ff}
+.ai-tag{font-size:12.5px;font-weight:800;color:#5b21b6}
+.ai-tail{font-size:12.5px;font-weight:800}
+.ai-tail.ok{color:#15803D}
+.ai-tail.mid{color:#B45309}
+.ai-tail.warn{color:#C2410C}
+.ai-tail.bad{color:#B91C1C}
+body.ai-off .tk-ai,body.ai-off .ex-ai{display:none}
+.tk-items{display:flex;flex-direction:column}
+.it{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #eef1f4;cursor:pointer;user-select:none;transition:background .12s}
+.it:last-child{border-bottom:0}
+.it:hover{background:#f8f9fb}
+.it-qty{font-size:22px;font-weight:900;color:#F45B1C;min-width:40px;line-height:1}
+.it-name{flex:1;font-size:21px;font-weight:800;color:var(--ink);line-height:1.25;letter-spacing:.2px}
+.it-st{font-size:11px;color:#6b7688;font-weight:700;background:#eef1f5;border-radius:6px;padding:2px 7px;white-space:nowrap;letter-spacing:.2px}
+.it-c{width:30px;height:30px;border-radius:9px;border:2.5px solid #cbd3df;display:grid;place-items:center;font-size:15px;font-weight:900;color:transparent;flex:none;transition:.15s}
+.it.done{background:#f7f8fb}
+.it.done .it-name{text-decoration:line-through;color:#97a2b3}
+.it.done .it-qty{color:#c3cbd7}
+.it.done .it-c{background:#16A34A;border-color:#16A34A;color:#fff}
+.tk-note{padding:8px 14px;background:#fffbeb;border-top:1px solid #fde68a;color:#92400E;font-size:13.5px;font-weight:700}
+.tk-bump{display:flex;align-items:center;justify-content:space-between;width:100%;height:56px;padding:0 18px;border:0;background:linear-gradient(180deg,#FF7A3D,#F45B1C);color:#fff;font-size:17px;font-weight:900;letter-spacing:.5px;cursor:pointer;margin-top:auto}
+.tk-bump:hover{filter:brightness(1.07)}
+.tk-bump em{font-style:normal;font-size:12.5px;font-weight:700;opacity:.95;background:rgba(0,0,0,.18);padding:3px 9px;border-radius:8px}
+
+/* 侧栏 */
+.side{width:322px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 15px 14px;flex:none}
+.pn-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.pn-hd b{font-size:14.5px;letter-spacing:.3px}
+.pn-hd span{font-size:11.5px;color:var(--sub);font-weight:600}
+.ad-list{display:flex;flex-direction:column}
+.ad-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+.ad-row:last-child{border-bottom:0}
+.ad-name{flex:1;font-weight:700;color:#dfe5ee;min-width:0;line-height:1.3}
+.ad-name em{font-style:normal;font-size:10.5px;color:var(--dim);margin-left:6px;font-weight:600}
+.ad-qty{font-size:22px;font-weight:900;color:#FFB07A;font-variant-numeric:tabular-nums;min-width:44px;text-align:right;line-height:1}
+.ad-86{font-size:10.5px;font-weight:700;border:1px solid var(--line2);background:transparent;color:var(--dim);border-radius:6px;padding:3px 6px;cursor:pointer}
+.ad-86:hover{color:#fca5a5;border-color:rgba(239,68,68,.55)}
+.so-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.so-chip{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fecaca;border-radius:8px;padding:3px 4px 3px 9px}
+.so-chip button{border:0;background:rgba(255,255,255,.15);color:#fff;font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;cursor:pointer}
+.pn-empty{font-size:12.5px;color:var(--dim);text-align:center;padding:16px 0;line-height:1.6}
+.ai-list{display:flex;flex-direction:column;gap:8px}
+.ai-item{font-size:13px;line-height:1.6;padding:9px 11px;border-radius:11px;background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.22);color:#e2dbfb;display:flex;gap:8px;align-items:flex-start}
+.ai-item b{color:#fff}
+.ai-item.bad{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.32);color:#fecaca}
+.ai-item.warn{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.32);color:#fde3b3}
+.ai-item.ok{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.26);color:#bbf7d0}
+.ai-item .ai-txt{flex:1}
+.ai-item .mini{border:0;background:rgba(255,255,255,.16);color:#fff;font-size:11px;font-weight:800;border-radius:7px;padding:4px 8px;cursor:pointer;white-space:nowrap;margin-top:1px}
+.ai-item .mini:hover{background:rgba(255,255,255,.26)}
+.ai-foot{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.55}
+
+/* ===================== 出餐口屏 ===================== */
+.expo-tip{margin-left:auto;font-size:13.5px;color:#d8d0ff;background:rgba(139,92,246,.13);border:1px solid rgba(139,92,246,.32);border-radius:13px;padding:11px 16px;font-weight:700}
+.expo-tip b{color:#fff}
+body.ai-off .expo-tip{display:none}
+.expo-grid{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1.15fr .72fr;gap:14px;padding:0 20px 18px}
+.expo-col{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:13px}
+.expo-col h3{margin:2px 4px 11px;font-size:14.5px;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center}
+.expo-col h3 i{font-style:normal;font-size:12.5px;font-weight:800;color:#fff;background:rgba(255,255,255,.09);padding:2px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.expo-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:13px;padding-right:2px}
+.ex-empty{font-size:13px;color:var(--dim);text-align:center;padding:34px 10px;border:1px dashed var(--line);border-radius:16px;line-height:1.7}
+.ex-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.38);display:flex;flex-direction:column;animation:pop .26s ease;flex:none}
+.ex-top{display:flex;justify-content:space-between;align-items:center;padding:13px 16px 12px;color:#fff;gap:10px}
+.ex-card[data-risk="ok"] .ex-top{background:linear-gradient(135deg,#14532D,#15803D)}
+.ex-card[data-risk="watch"] .ex-top{background:linear-gradient(135deg,#78350F,#B45309)}
+.ex-card[data-risk="risk"] .ex-top{background:linear-gradient(135deg,#7C2D12,#C2410C)}
+.ex-card[data-risk="late"] .ex-top{background:linear-gradient(135deg,#7F1D1D,#B91C1C);animation:blink 1.3s ease-in-out infinite}
+.ex-card.ready .ex-top{background:linear-gradient(135deg,#14532D,#16A34A)}
+.ex-card.urgent{box-shadow:0 0 0 3px rgba(239,68,68,.8),0 16px 36px rgba(0,0,0,.38)}
+.ex-table{font-size:54px;font-weight:900;line-height:.95;letter-spacing:1px}
+.ex-sub{font-size:13px;font-weight:600;opacity:.94;margin-top:6px}
+.ex-when{text-align:right;flex:none}
+.ex-timer{font-size:33px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.ex-due{font-size:11.5px;font-weight:600;opacity:.88;margin-top:6px}
+.ex-body{padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.ex-items{display:flex;flex-direction:column;gap:7px}
+.ex-it{display:flex;align-items:center;gap:9px;font-size:17.5px;font-weight:800;color:var(--ink)}
+.ex-it .mk{width:23px;height:23px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:900;flex:none}
+.ex-it.ok{color:#97a2b3;font-weight:600;text-decoration:line-through}
+.ex-it.ok .mk{background:#DCFCE7;color:#15803D}
+.ex-it.no .mk{background:#EEF1F5;color:#97a2b3}
+.ex-it .q{margin-left:auto;color:#F45B1C;font-weight:800;font-size:14px}
+.ex-meta{font-size:12.5px;color:#6b7688;font-weight:700}
+.ex-ai{font-size:12.5px;font-weight:800;color:#5b21b6;background:#f4f1ff;border-radius:9px;padding:7px 10px}
+.ex-note{font-size:13px;font-weight:700;color:#92400E;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:7px 10px}
+.ex-btn{height:50px;border-radius:13px;border:0;font-size:16px;font-weight:900;letter-spacing:1px;cursor:pointer;flex:none}
+.ex-btn.primary{background:linear-gradient(180deg,#22C55E,#16A34A);color:#fff;box-shadow:0 8px 20px rgba(22,163,74,.3)}
+.ex-btn.ghost{background:#eef1f5;color:#1f2937;border:1px solid #dfe4eb}
+.ex-btn:hover{filter:brightness(1.06)}
+.dv{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.dv b{font-size:16px;font-weight:800}
+.dv .no{color:var(--dim);font-weight:600;margin-left:4px;font-size:12px}
+.dv .tm{font-variant-numeric:tabular-nums;font-weight:800;color:#86efac}
+.dv .tm.over{color:#f87171}
+
+/* ===================== 店长手机端 ===================== */
+.phone-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:44px;padding:16px 24px 24px;overflow:auto}
+.phone-frame{position:relative;width:412px;height:100%;max-height:884px;min-height:540px;background:#0d1117;border:9px solid #1d2430;border-radius:48px;box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.05);overflow:hidden;flex:none}
+.phone-frame::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:112px;height:28px;border-radius:16px;background:#080a0e;z-index:9}
+.phone-screen{position:absolute;inset:0;overflow:auto;padding:52px 16px 96px;scrollbar-width:none}
+.phone-screen::-webkit-scrollbar{display:none}
+.phone-tabbar{position:absolute;left:0;right:0;bottom:0;height:74px;display:flex;background:rgba(13,17,23,.93);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.07);z-index:8;padding:0 6px 12px}
+.ptab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--dim);background:0;border:0;cursor:pointer;font-weight:700}
+.ptab.on{color:var(--brand)}
+.ptab i{font-style:normal;font-size:18px;line-height:1}
+.qr-card{width:236px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.qr-card h3{font-size:15px;margin:0 0 12px}
+#qrBox{background:#fff;border-radius:14px;padding:10px;width:160px;margin:0 auto 12px}
+#qrBox img{width:100%;display:block}
+.qr-card .qr-name{font-weight:800;margin:2px 0 6px;font-size:13px}
+.qr-card p{font-size:12px;color:var(--sub);line-height:1.6;margin:0}
+.qr-fallback{font-size:10.5px;color:#334;line-height:1.5}
+
+.ph-status{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:#cfd6e4;margin-bottom:14px;padding:0 4px}
+.ph-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.ph-store{font-size:12px;color:var(--sub);letter-spacing:.3px;font-weight:600}
+.ph-hd h2{margin:4px 0 0;font-size:25px;font-weight:900;letter-spacing:.5px}
+.ph-live{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#86efac;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);padding:4px 10px;border-radius:20px}
+.ph-live i{width:6px;height:6px;border-radius:50%;background:#22C55E;animation:livePulse 1.4s infinite}
+.ph-kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pk{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+.pk span{font-size:11.5px;color:var(--sub);font-weight:600}
+.pk b{font-size:25px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.pk.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pk.wide b{font-size:28px}
+.pk.wide em{font-style:normal;font-size:11.5px;color:var(--sub)}
+.pk.bad{border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.1)}
+.pk.bad b{color:#fca5a5}
+.ph-sec{margin-top:16px}
+.ph-sec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px}
+.ph-sec-hd span{font-size:14px;font-weight:800;letter-spacing:.3px}
+.ph-sec-hd em{font-style:normal;font-size:11.5px;color:var(--dim);font-weight:600}
+.ph-mini{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);font-size:11px;font-weight:800;border-radius:8px;padding:4px 10px;cursor:pointer}
+.ph-mini.on{color:#d9ccff;border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.16)}
+.ph-ai-list{display:flex;flex-direction:column;gap:7px}
+.ph-ai-item{font-size:12.5px;line-height:1.55;padding:9px 11px;border-radius:11px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.22);color:#e2dbfb}
+.ph-ai-item b{color:#fff}
+.ph-ai-item.bad{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:#fecaca}
+.ph-ai-item.warn{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:#fde3b3}
+.ph-ai-item.ok{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.25);color:#bbf7d0}
+.ph-ai-foot{font-size:11px;color:var(--dim);margin-top:7px;padding:0 2px}
+.ph-off{font-size:12.5px;color:var(--dim);background:rgba(255,255,255,.03);border:1px dashed var(--line);border-radius:12px;padding:14px 12px;text-align:center;line-height:1.6}
+.ph-tks{display:flex;flex-direction:column;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:2px 13px}
+.ph-tk{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:13.5px}
+.ph-tk:last-child{border-bottom:0}
+.ph-tk .dot{width:8px;height:8px;border-radius:50%;flex:none;background:#22C55E}
+.ph-tk .dot.watch{background:var(--amber)}
+.ph-tk .dot.risk{background:#F97316}
+.ph-tk .dot.late{background:var(--red);animation:livePulse 1s infinite}
+.ph-tk b{width:44px;font-size:15.5px;font-weight:900;letter-spacing:.3px}
+.ph-tk .pn{color:var(--sub);font-size:11.5px;width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.ph-tk em{font-style:normal;flex:1;font-size:12px;color:#fde3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-tk .t{font-variant-numeric:tabular-nums;font-weight:800;font-size:14px;color:#cfd6e4}
+.ph-tk .t.warn{color:#fcd34d}
+.ph-tk .t.bad{color:#fca5a5}
+.ph-empty{font-size:12.5px;color:var(--dim);text-align:center;padding:16px 0}
+.ph-load{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:12px 13px;display:flex;flex-direction:column;gap:10px}
+.ph-load-row{display:flex;align-items:center;gap:9px;font-size:12.5px}
+.ph-load-name{width:72px;color:#cfd6e4;font-weight:700;white-space:nowrap}
+.ph-bar{flex:1;height:8px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.ph-bar i{display:block;height:100%;border-radius:6px;background:#3B82F6;transition:width .3s}
+.ph-bar i.mid{background:var(--amber)}
+.ph-bar i.hot{background:var(--red)}
+.ph-load-row b{width:20px;text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.ph-hint{margin-top:8px;font-size:11.5px;color:#fde3b3;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:7px 10px;line-height:1.5}
+.ph-slow{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:4px 13px}
+.ph-slow-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:13.5px}
+.ph-slow-row:last-child{border-bottom:0}
+.ph-slow-row .rk{width:20px;height:20px;border-radius:6px;background:rgba(255,106,43,.18);color:#ffb48a;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.ph-slow-row .nm{flex:1;font-weight:700}
+.ph-slow-row .nm em{font-style:normal;font-size:11px;color:var(--dim);margin-left:6px;font-weight:600}
+.ph-slow-row b{font-variant-numeric:tabular-nums;color:#ffcf9e;font-weight:800}
+.ph-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ph-quick button{height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+.ph-quick button:first-child{grid-column:1/-1;background:linear-gradient(180deg,#FF7A3D,#F45B1C);border:0;color:#fff;font-weight:900}
+.ph-foot{text-align:center;font-size:11px;color:var(--dim);margin:18px 0 6px}
+
+/* ===================== 浮层 ===================== */
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#1f2735;border:1px solid #35415a;color:#fff;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:80vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-mask{position:fixed;inset:0;background:rgba(4,6,10,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:120;padding:20px}
+.modal{width:560px;max-width:100%;max-height:84vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:22px;padding:24px 26px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal h3{margin:0 0 14px;font-size:18px}
+.modal ol{margin:0 0 18px;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.65;color:#cfd6e4}
+.modal ol b{color:#fff}
+.modal button{height:42px;padding:0 22px;border-radius:11px;border:0;background:linear-gradient(180deg,#FF7A3D,#F45B1C);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+
+/* ===================== 响应式 ===================== */
+@media (max-width:1240px){
+  .side{width:280px}
+  .expo-grid{grid-template-columns:1fr 1fr}
+  .expo-col:last-child{display:none}
+}
+@media (max-width:980px){
+  .kitchen-body{flex-direction:column;overflow:auto}
+  .board{overflow:visible;flex:none}
+  .side{width:auto;flex-direction:row;flex-wrap:wrap;overflow:visible}
+  .side .panel{flex:1;min-width:260px}
+  .phone-stage{flex-direction:column;gap:20px}
+  .phone-frame{height:76vh}
+  .qr-card{display:none}
+}
+@media (max-width:760px){
+  .appbar{padding:10px 12px;gap:10px}
+  .brand-t span{display:none}
+  .brand-t b{font-size:14px}
+  .clock{display:none}
+  .views{order:5;width:100%;justify-content:space-between}
+  .views button{flex:1;padding:8px 6px;font-size:12.5px}
+  .tools{margin-left:0;order:4;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .opsbar{padding:10px 12px 8px;gap:10px}
+  .st-tab{height:42px;padding:0 12px;font-size:13.5px}
+  .kpis{margin-left:0;width:100%;overflow-x:auto}
+  .k{padding:3px 12px}
+  .kitchen-body{padding:0 12px 12px}
+  .board{grid-template-columns:1fr}
+  .expo-grid{grid-template-columns:1fr;padding:0 12px 12px;overflow:auto}
+  .expo-col{min-height:auto}
+  .expo-list{overflow:visible}
+  .phone-stage{padding:0;gap:0;overflow:hidden}
+  .phone-frame{width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none}
+  .phone-frame::before{display:none}
+  .phone-screen{padding:18px 16px 96px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ===================== 顶栏 ===================== -->
+  <header class="appbar">
+    <div class="brand">
+      <div class="logo">🍳</div>
+      <div class="brand-t">
+        <b>贝增小馆 · KDS</b>
+        <span>中关村店 · 午市高峰 · AI 共创版 2026.12</span>
+      </div>
+    </div>
+    <nav class="views">
+      <button data-go="kitchen" class="on">厨房大屏</button>
+      <button data-go="expo">出餐口屏</button>
+      <button data-go="phone">店长手机端</button>
+    </nav>
+    <div class="tools">
+      <button class="sw on" data-act="ai" data-sw="ai">✦ AI 预警</button>
+      <button class="sw on" data-act="sound" data-sw="sound">🔊 声音</button>
+      <button class="sw on" data-act="auto" data-sw="auto">▶ 模拟进单</button>
+      <button data-act="new">＋ 来一单</button>
+      <button data-act="recall">↩ 召回</button>
+      <button data-act="reset">↺ 重置</button>
+      <button data-act="guide">？指引</button>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== 视图：厨房大屏 ===================== -->
+    <section class="view on" id="view-kitchen">
+      <div class="opsbar">
+        <div class="st-tabs" id="stTabs"></div>
+        <div class="kpis">
+          <div class="k"><span>在制</span><b id="kCooking">0</b></div>
+          <div class="k"><span>待取</span><b id="kReady">0</b></div>
+          <div class="k"><span>已出</span><b id="kDeliv">0</b></div>
+          <div class="k"><span>平均</span><b id="kAvg">--:--</b></div>
+          <div class="k" id="kOverBox"><span>超时</span><b id="kOver">0</b></div>
+        </div>
+      </div>
+      <div class="kitchen-body">
+        <div class="board" id="kitchenBoard"></div>
+        <aside class="side">
+          <div class="panel" id="allDay"></div>
+          <div class="panel" id="aiFeed"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== 视图：出餐口屏 ===================== -->
+    <section class="view" id="view-expo">
+      <div class="opsbar">
+        <div class="kpis" style="margin-left:0">
+          <div class="k"><span>待齐单</span><b id="ec1">0</b></div>
+          <div class="k"><span>齐单待取</span><b id="ec2">0</b></div>
+          <div class="k"><span>已交付</span><b id="ec3">0</b></div>
+        </div>
+        <div class="expo-tip" id="expoTip"></div>
+      </div>
+      <div class="expo-grid">
+        <div class="expo-col">
+          <h3>待齐单 <i id="eh1">0</i></h3>
+          <div class="expo-list" id="expoCooking"></div>
+        </div>
+        <div class="expo-col">
+          <h3>齐单待取 <i id="eh2">0</i></h3>
+          <div class="expo-list" id="expoReady"></div>
+        </div>
+        <div class="expo-col">
+          <h3>已交付 <i id="eh3">0</i></h3>
+          <div class="expo-list" id="expoDeliv"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 视图：店长手机端 ===================== -->
+    <section class="view" id="view-phone">
+      <div class="phone-stage">
+        <div class="phone-frame">
+          <div class="phone-screen" id="phoneScreen"></div>
+          <div class="phone-tabbar">
+            <button class="ptab on" data-act="ph-tab" data-sec="ph-top"><i>▦</i>总览</button>
+            <button class="ptab" data-act="ph-tab" data-sec="ph-ai"><i>✦</i>预警</button>
+            <button class="ptab" data-act="ph-tab" data-sec="ph-st"><i>🔥</i>档口</button>
+          </div>
+        </div>
+        <aside class="qr-card">
+          <h3>📱 手机上看更顺</h3>
+          <div id="qrBox"><img id="qrImg" src="data:image/png;base64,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" alt="店长端二维码"></div>
+          <div class="qr-name">贝增小馆 · 店长端</div>
+          <p>手机相机 / 浏览器扫码打开；微信内请点右上角「在浏览器打开」</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-mask" id="guideModal" hidden>
+  <div class="modal">
+    <h3>使用指引（3 分钟上手）</h3>
+    <ol>
+      <li><b>厨房大屏</b>：订单卡顶部色带即状态（绿→黄→橙→红），卡片上沿是倒计时进度条；A3 已预判超时（卡在酸菜鱼）。</li>
+      <li><b>划单</b>：点任意一道菜划掉；或点底部「划单出餐」把整单推到出餐口。点错用右上角「↩ 召回」。</li>
+      <li><b>出餐口屏</b>：对齐单核对、催菜、点「已交付」；右侧保留已交付记录与出餐用时。</li>
+      <li><b>店长手机端</b>：AI 预警、在制订单、档口负荷、慢菜 TOP3；手机扫右侧二维码可看真机版。</li>
+      <li><b>开关</b>：右上角「✦ AI 预警」对比有无 AI；「▶ 模拟进单」可暂停；档口 Tab 可按炒锅 / 烧烤 / 凉菜 / 主食 / 吧台分屏；「↺ 重置」一键恢复初始订单。</li>
+    </ol>
+    <button data-act="guide">知道了</button>
+  </div>
+</div>
+
+<script src="https://fastly.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+<script defer>
+/* ============================================================
+   贝增小馆 · KDS（单文件 / 原生 JS）
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const fmt = sec => { sec = Math.max(0, Math.floor(sec)); return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); };
+const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const hhmmss = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+
+/* ---------------- 基础数据 ---------------- */
+const STATIONS = {
+  '炒锅': { icon: '🔥' },
+  '烧烤': { icon: '🍢' },
+  '凉菜': { icon: '🥗' },
+  '主食': { icon: '🍚' },
+  '吧台': { icon: '🥤' },
+};
+const MENU = [
+  { id: 'd1', name: '宫保鸡丁', st: '炒锅', std: 4 },
+  { id: 'd2', name: '鱼香肉丝', st: '炒锅', std: 4 },
+  { id: 'd3', name: '麻婆豆腐', st: '炒锅', std: 3 },
+  { id: 'd4', name: '小炒黄牛肉', st: '炒锅', std: 5 },
+  { id: 'd5', name: '干锅花菜', st: '炒锅', std: 4 },
+  { id: 'd6', name: '酸菜鱼', st: '炒锅', std: 6 },
+  { id: 'd7', name: '辣子鸡', st: '炒锅', std: 5 },
+  { id: 'd8', name: '回锅肉', st: '炒锅', std: 4 },
+  { id: 'd9', name: '羊肉串(10串)', st: '烧烤', std: 6 },
+  { id: 'd10', name: '烤鸡翅(2串)', st: '烧烤', std: 5 },
+  { id: 'd11', name: '蒜蓉烤茄子', st: '烧烤', std: 5 },
+  { id: 'd12', name: '烤韭菜', st: '烧烤', std: 3 },
+  { id: 'd13', name: '拍黄瓜', st: '凉菜', std: 1.5 },
+  { id: 'd14', name: '口水鸡', st: '凉菜', std: 2 },
+  { id: 'd15', name: '凉拌木耳', st: '凉菜', std: 1.5 },
+  { id: 'd16', name: '夫妻肺片', st: '凉菜', std: 2 },
+  { id: 'd17', name: '蛋炒饭', st: '主食', std: 3 },
+  { id: 'd18', name: '米饭', st: '主食', std: 0.5 },
+  { id: 'd19', name: '牛肉面', st: '主食', std: 4 },
+  { id: 'd20', name: '酸辣粉', st: '主食', std: 3 },
+  { id: 'd21', name: '酸梅汤', st: '吧台', std: 0.5 },
+  { id: 'd22', name: '鲜榨橙汁', st: '吧台', std: 1 },
+  { id: 'd23', name: '柠檬茶', st: '吧台', std: 1.5 },
+  { id: 'd24', name: '冰啤酒', st: '吧台', std: 0.3 },
+];
+const MENU_MAP = Object.fromEntries(MENU.map(m => [m.id, m]));
+const NOTES = ['少辣', '不要香菜', '微辣', '免葱', '忌蒜', '小孩餐具×1', '先上凉菜', '打包带走'];
+const TABLES = ['A1', 'A2', 'A3', 'A5', 'A6', 'A8', 'B1', 'B2', 'B3', 'C2', 'C5', 'D1'];
+
+/* ---------------- 状态 ---------------- */
+const S = {
+  tickets: [], seq: 1031, soldOut: new Set(),
+  ai: true, sound: true, auto: true, filter: '全部',
+  undo: [], view: 'kitchen', lastSpawn: Date.now(), nextGap: 8000,
+  beeped: new Set(), qrDone: false,
+};
+
+/* ---------------- 数据工具 ---------------- */
+function byId(id) { return S.tickets.find(t => t.id === id); }
+function allDone(t) { return t.items.every(i => i.done); }
+function pushUndo(o) { S.undo.push(o); if (S.undo.length > 40) S.undo.shift(); }
+
+function mkItem(id, qty = 1, done = false, at = null) {
+  const d = MENU_MAP[id];
+  return { id, name: d.name, st: d.st, std: d.std, qty, done, doneAt: done ? (at || Date.now()) : null };
+}
+function createTicket(o) {
+  const t = {
+    id: 'T' + o.no, no: o.no, type: o.type, table: o.table, sub: o.sub,
+    targetMin: o.targetMin, note: o.note || '', items: o.items,
+    createdAt: o.createdAt || Date.now(), urgent: false, readyAt: null, deliveredAt: null,
+  };
+  S.tickets.push(t);
+  return t;
+}
+function randomTicket() {
+  const r = Math.random();
+  let type, table, sub, targetMin;
+  if (r < 0.55) { type = '堂食'; table = pick(TABLES); sub = '堂食 · ' + pick(['大厅', '包间', '外摆']); targetMin = 12; }
+  else if (r < 0.85) { const ch = pick(['美团', '饿了么']); type = '外卖'; table = '外卖'; sub = ch + ' #' + (8000 + Math.floor(Math.random() * 1900)); targetMin = 18; }
+  else { type = '自取'; table = '自取'; sub = '取餐号 ' + (10 + Math.floor(Math.random() * 80)); targetMin = 8; }
+  const pool = MENU.filter(m => !S.soldOut.has(m.id));
+  if (!pool.length) return null;
+  const n = Math.random() < 0.42 ? 1 : Math.random() < 0.78 ? 2 : Math.random() < 0.94 ? 3 : 4;
+  const used = new Set(); const items = [];
+  for (let i = 0; i < n; i++) {
+    let d = pick(pool);
+    for (let k = 0; k < 12 && used.has(d.id); k++) d = pick(pool);
+    if (used.has(d.id)) continue;
+    used.add(d.id);
+    let qty = 1;
+    if (d.st === '吧台' && Math.random() < 0.4) qty = 2;
+    if (d.id === 'd18') qty = 2;
+    if (['d9', 'd10', 'd13', 'd15', 'd17', 'd19', 'd20'].includes(d.id) && Math.random() < 0.2) qty = 2;
+    items.push(mkItem(d.id, qty));
+  }
+  if (!items.length) items.push(mkItem(pick(pool).id));
+  S.seq++;
+  return createTicket({
+    no: S.seq, type, table, sub, targetMin, items,
+    note: Math.random() < 0.35 ? pick(NOTES) : '', createdAt: Date.now(),
+  });
+}
+
+/* ---------------- 预置数据 ---------------- */
+function seed() {
+  const now = Date.now();
+  const histTables = ['A2', 'C1', 'B3', 'A1', 'C2', 'A7'];
+  const hist = [
+    [1026, 9.2, 72, [['d1', 1], ['d18', 2], ['d13', 1]]],
+    [1027, 11.6, 58, [['d6', 1], ['d17', 2], ['d15', 1]]],
+    [1028, 11.8, 47, [['d7', 1], ['d9', 1], ['d18', 1]]],
+    [1029, 8.6, 35, [['d4', 1], ['d17', 1], ['d23', 2]]],
+    [1030, 10.4, 24, [['d3', 1], ['d8', 1], ['d19', 1], ['d21', 1]]],
+    [1031, 12.8, 14, [['d5', 1], ['d10', 1], ['d14', 1], ['d17', 1]]],
+  ];
+  hist.forEach(([no, dur, ago, spec], idx) => {
+    const created = now - (ago + dur) * 60000;
+    const delivered = now - ago * 60000;
+    const items = spec.map(([id, qty], i) => mkItem(id, qty, true, delivered - (spec.length - i) * 20000));
+    const t = createTicket({ no, type: '堂食', table: histTables[idx % histTables.length], sub: '', targetMin: 12, items, note: '', createdAt: created });
+    t.deliveredAt = delivered;
+    t.readyAt = delivered - 15000;
+  });
+  const mk = (no, agoMin, o) => {
+    const t0 = now - agoMin * 60000;
+    const items = o.spec.map(([id, qty, done], i) => mkItem(id, qty, !!done, t0 + 40000 + i * 20000));
+    return createTicket({ no, type: o.type, table: o.table, sub: o.sub, targetMin: o.targetMin, items, note: o.note || '', createdAt: t0 });
+  };
+  mk(1032, 9.6, { type: '堂食', table: 'A3', sub: '堂食 · 大厅 4人', targetMin: 12, note: '少辣', spec: [['d1', 1, true], ['d6', 1, false], ['d18', 2, true]] });
+  mk(1033, 12.4, { type: '外卖', table: '外卖', sub: '美团 #8823', targetMin: 18, note: '不要香菜', spec: [['d9', 1, true], ['d10', 1, false], ['d13', 1, false], ['d18', 1, false]] });
+  mk(1034, 4.4, { type: '堂食', table: 'B1', sub: '堂食 · 包间 6人', targetMin: 12, spec: [['d4', 1, false], ['d5', 1, false], ['d14', 1, true], ['d17', 1, false]] });
+  mk(1035, 1.2, { type: '堂食', table: 'A6', sub: '堂食 · 大厅 2人', targetMin: 12, spec: [['d3', 1, false], ['d8', 1, false], ['d17', 1, false]] });
+  mk(1036, 6.4, { type: '自取', table: '自取', sub: '取餐号 27', targetMin: 8, spec: [['d19', 1, false], ['d13', 1, true]] });
+  S.seq = 1036;
+}
+
+/* ---------------- 统计 & AI 预测 ---------------- */
+function stats() {
+  const now = Date.now();
+  const act = S.tickets.filter(t => !t.deliveredAt);
+  const cooking = act.filter(t => !allDone(t));
+  const ready = act.filter(t => allDone(t));
+  const deliv = S.tickets.filter(t => t.deliveredAt);
+  const totalSec = deliv.reduce((a, t) => a + (t.deliveredAt - t.createdAt) / 1000, 0);
+  const avgSec = deliv.length ? totalSec / deliv.length : 0;
+  const lateDeliv = deliv.filter(t => (t.deliveredAt - t.createdAt) / 1000 > t.targetMin * 60).length;
+  const overdue = cooking.filter(t => (now - t.createdAt) / 1000 > t.targetMin * 60).length;
+  const maxWait = cooking.reduce((m, t) => Math.max(m, (now - t.createdAt) / 1000), 0);
+  return { now, act, cooking, ready, deliv, avgSec, lateRate: deliv.length ? lateDeliv / deliv.length : 0, lateDeliv, overdue, maxWait };
+}
+
+function predictions() {
+  const nowSec = Date.now() / 1000;
+  const pend = [];
+  for (const t of S.tickets) {
+    if (t.deliveredAt) continue;
+    t.items.forEach((it, i) => {
+      if (!it.done) pend.push({ t, it, ts: t.createdAt + i * 1000 });
+    });
+  }
+  pend.sort((a, b) => a.ts - b.ts);
+  const pos = {}; Object.keys(STATIONS).forEach(s => pos[s] = 0);
+  const map = {};
+  for (const p of pend) {
+    const ahead = pos[p.it.st]++;
+    const fin = nowSec + p.it.std * 60 + ahead * 90;
+    let e = map[p.t.id];
+    if (!e) e = map[p.t.id] = { finish: fin, bottle: p.it.name };
+    if (fin > e.finish) { e.finish = fin; e.bottle = p.it.name; }
+  }
+  for (const t of S.tickets) {
+    if (t.deliveredAt) continue;
+    const due = t.createdAt / 1000 + t.targetMin * 60;
+    let e = map[t.id];
+    const done = allDone(t);
+    if (!e) e = map[t.id] = { finish: (t.readyAt || Date.now()) / 1000, bottle: null };
+    e.due = due;
+    e.nowSec = nowSec;
+    e.overdueNow = Math.max(0, nowSec - due);
+    e.lateSec = Math.max(0, e.finish - due);
+    e.done = done;
+    if (done) e.status = 'ready';
+    else if (e.overdueNow > 0) e.status = 'late';
+    else if (e.lateSec > 3) e.status = 'risk';
+    else if (e.due - e.finish < 45) e.status = 'watch';
+    else e.status = 'ok';
+    map[t.id] = e;
+  }
+  return map;
+}
+
+function aiChipHTML(e) {
+  const t = hhmm(e.finish * 1000);
+  let tail, cls;
+  if (e.status === 'ready') { tail = '已齐单'; cls = 'ok'; }
+  else if (e.status === 'late') { tail = '已超时 ' + fmt(e.overdueNow); cls = 'bad'; }
+  else if (e.status === 'risk') { tail = '预计超时 ' + fmt(e.lateSec); cls = 'warn'; }
+  else if (e.status === 'watch') { tail = '临界 · 建议优先'; cls = 'mid'; }
+  else { tail = '准时'; cls = 'ok'; }
+  const bottle = (e.status === 'late' || e.status === 'risk') && e.bottle ? ' · 瓶颈：' + e.bottle : '';
+  return `<span class="ai-tag">✦ AI 预计 ${t} 齐单</span><span class="ai-tail ${cls}">${tail}${bottle}</span>`;
+}
+function expoAiHTML(e) {
+  let tail;
+  if (e.status === 'ready') tail = '已齐单';
+  else if (e.status === 'late') tail = '已超时 ' + fmt(e.overdueNow);
+  else if (e.status === 'risk') tail = '预计超时 ' + fmt(e.lateSec);
+  else tail = '准时';
+  return `✦ AI 预计 ${hhmm(e.finish * 1000)} 齐单 · ${tail}`;
+}
+
+function slowDishes(limit = 3) {
+  const agg = {};
+  S.tickets.filter(t => t.deliveredAt).forEach(t => {
+    t.items.forEach(it => {
+      const at = it.doneAt || t.deliveredAt;
+      const durMin = (at - t.createdAt) / 60000;
+      if (!agg[it.id]) agg[it.id] = { name: it.name, st: it.st, sum: 0, n: 0 };
+      agg[it.id].sum += durMin * it.qty; agg[it.id].n += it.qty;
+    });
+  });
+  return Object.values(agg).map(x => ({ name: x.name, st: x.st, avg: x.sum / x.n }))
+    .sort((a, b) => b.avg - a.avg).slice(0, limit);
+}
+
+function buildAlerts() {
+  const P = predictions(); const st = stats(); const out = [];
+  const risky = st.cooking.filter(t => ['late', 'risk'].includes(P[t.id].status))
+    .sort((a, b) => (P[b.id].overdueNow + P[b.id].lateSec) - (P[a.id].overdueNow + P[a.id].lateSec));
+  risky.slice(0, 4).forEach(t => {
+    const e = P[t.id];
+    if (e.status === 'late') {
+      out.push({ level: 'bad', text: `<b>${t.table}</b> 已超时 <b>${fmt(e.overdueNow)}</b>，${e.bottle ? '「' + e.bottle + '」仍未出' : '等待划单'}${t.urgent ? '（已催）' : ''}`, act: { id: t.id, label: '催单' } });
+    } else {
+      out.push({ level: 'warn', text: `<b>${t.table}</b> 预计超时 <b>${fmt(e.lateSec)}</b>，瓶颈「${e.bottle}」，建议优先做这道`, act: { id: t.id, label: '催单' } });
+    }
+  });
+  const q = {}; Object.keys(STATIONS).forEach(s => q[s] = 0);
+  st.cooking.forEach(t => t.items.forEach(it => { if (!it.done) q[it.st]++; }));
+  Object.entries(q).filter(([, n]) => n >= 4).sort((a, b) => b[1] - a[1]).slice(0, 2).forEach(([s, n]) => {
+    out.push({ level: 'info', text: `${s}档口积压 <b>${n} 道</b>待出，建议抽调 1 人支援或调整出菜顺序` });
+  });
+  const slow = slowDishes(1);
+  if (slow.length) out.push({ level: 'info', text: `近 1 小时最慢：<b>${slow[0].name}</b> 平均 ${slow[0].avg.toFixed(1)} 分/份，建议检查备料和上灶分工` });
+  if (!out.length) out.push({ level: 'ok', text: '当前出餐节奏平稳，暂无超时风险单' });
+  return out;
+}
+
+/* ---------------- 渲染：厨房大屏 ---------------- */
+function ticketCard(t, e) {
+  const now = Date.now();
+  const shown = S.filter === '全部' ? t.items : t.items.filter(it => it.st === S.filter);
+  const pendingN = shown.filter(i => !i.done).length;
+  const limitSec = t.targetMin * 60;
+  const warnSec = Math.floor(limitSec * 0.62);
+  const elapsed = (now - t.createdAt) / 1000;
+  const pct = Math.min(100, elapsed / limitSec * 100).toFixed(1);
+  const dueStr = hhmm(t.createdAt + limitSec * 1000);
+  return `<article class="tk" data-tk="${t.id}" data-risk="${e.status}">
+    <div class="tk-top">
+      <div>
+        <div class="tk-table">${t.table}</div>
+        <div class="tk-type">${t.sub}</div>
+      </div>
+      <div class="tk-when">
+        <div class="tk-timer" data-since="${t.createdAt}" data-warn="${warnSec}" data-limit="${limitSec}">${fmt(elapsed)}</div>
+        <div class="tk-due">承诺 ${dueStr}</div>
+      </div>
+    </div>
+    <div class="tk-prog"><i data-bar-since="${t.createdAt}" data-bar-limit="${limitSec}" style="width:${pct}%"></i></div>
+    <div class="tk-sub">
+      <span>#${t.no} · 入单 ${hhmmss(t.createdAt)}</span>
+      <span class="tk-flags">${elapsed < 30 ? `<em class="flag new" data-new-until="${t.createdAt + 30000}">NEW</em>` : ''}${t.urgent ? '<em class="flag urg">已催</em>' : ''}</span>
+    </div>
+    <div class="tk-ai">${aiChipHTML(e)}</div>
+    <div class="tk-items">
+      ${shown.map(it => {
+        const i = t.items.indexOf(it);
+        return `<div class="it ${it.done ? 'done' : ''}" data-act="item" data-id="${t.id}" data-i="${i}">
+          <span class="it-qty">×${it.qty}</span>
+          <span class="it-name">${it.name}</span>
+          <span class="it-st">${it.st} ${it.std}′</span>
+          <span class="it-c">✓</span>
+        </div>`;
+      }).join('')}
+    </div>
+    ${t.note ? `<div class="tk-note">备注：${t.note}</div>` : ''}
+    <button class="tk-bump" data-act="bump" data-id="${t.id}">
+      <span>${S.filter === '全部' ? '划单出餐' : S.filter + '档出餐'}</span><em>${pendingN} 道待出</em>
+    </button>
+  </article>`;
+}
+
+function renderKitchen() {
+  const P = predictions();
+  const st = stats();
+  $('#kCooking').textContent = st.cooking.length;
+  $('#kReady').textContent = st.ready.length;
+  $('#kDeliv').textContent = st.deliv.length;
+  $('#kAvg').textContent = st.deliv.length ? fmt(st.avgSec) : '--:--';
+  $('#kOver').textContent = st.overdue;
+  $('#kOverBox').classList.toggle('alert', st.overdue > 0);
+
+  const counts = {}; Object.keys(STATIONS).forEach(s => counts[s] = 0);
+  st.cooking.forEach(t => {
+    const seen = new Set();
+    t.items.forEach(it => { if (!it.done && !seen.has(it.st)) { seen.add(it.st); counts[it.st]++; } });
+  });
+  const tabs = ['全部', ...Object.keys(STATIONS)];
+  $('#stTabs').innerHTML = tabs.map(s => {
+    const n = s === '全部' ? st.cooking.length : counts[s];
+    const label = s === '全部' ? '<span class="ic">▦</span>全部档口' : `<span class="ic">${STATIONS[s].icon}</span>${s}`;
+    return `<button class="st-tab ${S.filter === s ? 'on' : ''}" data-act="filter" data-st="${s}">${label}<i>${n}</i></button>`;
+  }).join('');
+
+  let list = st.cooking.slice();
+  if (S.filter !== '全部') list = list.filter(t => t.items.some(it => it.st === S.filter && !it.done));
+  list.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || a.createdAt - b.createdAt);
+  $('#kitchenBoard').innerHTML = list.length
+    ? list.map(t => ticketCard(t, P[t.id])).join('')
+    : `<div class="empty"><div class="empty-ic">🍳</div><b>${S.filter === '全部' ? '当前没有在制订单' : '该档口没有待出菜品'}</b><span>新订单会自动进入厨房；也可以点右上角「＋ 来一单」手动加单</span></div>`;
+
+  renderAllDay();
+  renderAiFeed();
+}
+
+function renderAllDay() {
+  const st = stats();
+  const agg = new Map();
+  st.cooking.forEach(t => t.items.forEach(it => {
+    if (it.done) return;
+    if (!agg.has(it.id)) agg.set(it.id, { id: it.id, name: it.name, st: it.st, qty: 0 });
+    agg.get(it.id).qty += it.qty;
+  }));
+  const rows = [...agg.values()].sort((a, b) => b.qty - a.qty);
+  const total = rows.reduce((a, r) => a + r.qty, 0);
+  let html = `<div class="pn-hd"><b>全单汇总</b><span>待出 ${total} 份</span></div>`;
+  html += rows.length
+    ? `<div class="ad-list">${rows.map(r => `<div class="ad-row"><span class="ad-name">${r.name}<em>${r.st}</em></span><b class="ad-qty">×${r.qty}</b><button class="ad-86" data-act="soldout" data-dish="${r.id}" title="标记售罄">售罄</button></div>`).join('')}</div>`
+    : `<div class="pn-empty">暂无待出菜品</div>`;
+  if (S.soldOut.size) {
+    html += `<div class="so-list">${[...S.soldOut].map(id => `<span class="so-chip">${MENU_MAP[id].name}<button data-act="restore" data-dish="${id}">恢复</button></span>`).join('')}</div>`;
+  }
+  $('#allDay').innerHTML = html;
+}
+
+function renderAiFeed() {
+  const box = $('#aiFeed');
+  if (!S.ai) {
+    box.innerHTML = `<div class="pn-hd"><b>✦ AI 厨房助手</b><span>已关闭</span></div><div class="pn-empty">AI 预警已关闭。<br>点顶部「✦ AI 预警」可重新开启。</div>`;
+    return;
+  }
+  const alerts = buildAlerts();
+  box.innerHTML = `<div class="pn-hd"><b>✦ AI 厨房助手</b><span>实时</span></div>
+    <div class="ai-list">${alerts.map(a => `<div class="ai-item ${a.level}"><span class="ai-txt">${a.text}</span>${a.act ? `<button class="mini" data-act="urge" data-id="${a.act.id}">${a.act.label}</button>` : ''}</div>`).join('')}</div>
+    <div class="ai-foot">AI 根据在制单、档口排队与历史出餐数据实时估算，仅作辅助建议。</div>`;
+}
+
+/* ---------------- 渲染：出餐口屏 ---------------- */
+function expoTipText(P, st) {
+  if (!S.ai) return '';
+  let cand = null;
+  for (const t of st.cooking) {
+    const e = P[t.id]; if (!e) continue;
+    const score = (e.overdueNow > 0 ? e.overdueNow * 2 : 0) + e.lateSec;
+    if (!cand || score > cand.score) cand = { t, e, score };
+  }
+  if (!cand) return '✦ AI 建议：当前无待齐单，可先行核对下一波备餐';
+  const { t, e } = cand;
+  if (e.status === 'late') return `✦ AI 建议先出：<b>${t.table}</b>（已超时 ${fmt(e.overdueNow)} · 瓶颈 ${e.bottle || '—'}）`;
+  if (e.status === 'risk') return `✦ AI 建议重点关注：<b>${t.table}</b>（预计超时 ${fmt(e.lateSec)} · 瓶颈 ${e.bottle || '—'}）`;
+  return '✦ AI：当前出餐节奏正常，暂无超时风险单';
+}
+
+function expoCard(t, e, mode) {
+  if (mode === 'cooking') {
+    const limit = t.targetMin * 60;
+    const warn = Math.floor(limit * 0.62);
+    const el = (Date.now() - t.createdAt) / 1000;
+    const miss = t.items.filter(i => !i.done).length;
+    const dueStr = hhmm(t.createdAt + limit * 1000);
+    return `<article class="ex-card ${t.urgent ? 'urgent' : ''}" data-ex="${t.id}" data-risk="${e.status}">
+      <div class="ex-top">
+        <div><div class="ex-table">${t.table}</div><div class="ex-sub">${t.sub} · #${t.no}</div></div>
+        <div class="ex-when">
+          <div class="ex-timer" data-since="${t.createdAt}" data-warn="${warn}" data-limit="${limit}">${fmt(el)}</div>
+          <div class="ex-due">承诺 ${dueStr}</div>
+        </div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-items">
+          ${t.items.map(it => `<div class="ex-it ${it.done ? 'ok' : 'no'}"><span class="mk">${it.done ? '✓' : '·'}</span><span>${it.name}</span><span class="q">×${it.qty}</span></div>`).join('')}
+        </div>
+        <div class="ex-meta">还差 ${miss} 道 · 入单 ${hhmmss(t.createdAt)} ${t.urgent ? '· 已催' : ''}</div>
+        <div class="ex-ai" data-exai>${expoAiHTML(e)}</div>
+        ${t.note ? `<div class="ex-note">备注：${t.note}</div>` : ''}
+        <button class="ex-btn ghost" data-act="urge" data-id="${t.id}">${t.urgent ? '已催 · 再催一次' : '催一催'}</button>
+      </div>
+    </article>`;
+  }
+  const waited = (Date.now() - (t.readyAt || Date.now())) / 1000;
+  return `<article class="ex-card ready" data-ex="${t.id}">
+    <div class="ex-top">
+      <div><div class="ex-table">${t.table}</div><div class="ex-sub">${t.sub} · #${t.no}</div></div>
+      <div class="ex-when">
+        <div class="ex-timer" data-since="${t.readyAt || Date.now()}">${fmt(waited)}</div>
+        <div class="ex-due">齐单后已等</div>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="ex-items">
+        ${t.items.map(it => `<div class="ex-it ok"><span class="mk">✓</span><span>${it.name}</span><span class="q">×${it.qty}</span></div>`).join('')}
+      </div>
+      ${t.note ? `<div class="ex-note">备注：${t.note}</div>` : ''}
+      <button class="ex-btn primary" data-act="deliver" data-id="${t.id}">已交付 · 传菜取走</button>
+    </div>
+  </article>`;
+}
+
+function renderExpo() {
+  const P = predictions(); const st = stats();
+  const cooking = st.cooking.slice().sort((a, b) => (a.urgent ? 0 : 1) - (b.urgent ? 0 : 1) || a.createdAt - b.createdAt);
+  const ready = st.ready.slice().sort((a, b) => (a.readyAt || 0) - (b.readyAt || 0));
+  const delivered = st.deliv.slice().sort((a, b) => b.deliveredAt - a.deliveredAt).slice(0, 8);
+
+  $('#ec1').textContent = cooking.length; $('#ec2').textContent = ready.length; $('#ec3').textContent = st.deliv.length;
+  $('#eh1').textContent = cooking.length; $('#eh2').textContent = ready.length; $('#eh3').textContent = delivered.length;
+  $('#expoTip').innerHTML = expoTipText(P, st);
+
+  $('#expoCooking').innerHTML = cooking.length
+    ? cooking.map(t => expoCard(t, P[t.id], 'cooking')).join('')
+    : '<div class="ex-empty">后厨暂无在制订单</div>';
+  $('#expoReady').innerHTML = ready.length
+    ? ready.map(t => expoCard(t, P[t.id], 'ready')).join('')
+    : '<div class="ex-empty">还没有齐单的订单<br>后厨划单后会出现在这里</div>';
+  $('#expoDeliv').innerHTML = delivered.length
+    ? delivered.map(t => {
+      const dur = (t.deliveredAt - t.createdAt) / 1000;
+      const over = dur > t.targetMin * 60;
+      return `<div class="dv"><span><b>${t.table}</b><span class="no">#${t.no}</span></span><span class="tm ${over ? 'over' : ''}">${fmt(dur)}${over ? ' 超时' : ''}</span></div>`;
+    }).join('')
+    : '<div class="ex-empty">还没有已交付订单</div>';
+}
+
+/* ---------------- 渲染：店长手机端 ---------------- */
+function renderPhone() {
+  const st = stats(); const P = predictions();
+  const alerts = buildAlerts();
+  const q = {}; Object.keys(STATIONS).forEach(s => q[s] = 0);
+  st.cooking.forEach(t => t.items.forEach(it => { if (!it.done) q[it.st]++; }));
+  const maxQ = Math.max(1, ...Object.values(q));
+  const totalQ = Object.values(q).reduce((a, b) => a + b, 0);
+  const slow = slowDishes(3);
+  const hot = Object.values(q).some(n => n >= 4);
+
+  const tks = st.cooking.slice().sort((a, b) => {
+    const ea = P[a.id], eb = P[b.id];
+    return ((eb.overdueNow * 2 + eb.lateSec) - (ea.overdueNow * 2 + ea.lateSec));
+  }).slice(0, 5);
+
+  $('#phoneScreen').innerHTML = `
+    <div id="ph-top">
+      <div class="ph-status"><span data-clock>${hhmm(Date.now())}</span><span>5G ▮▮▮ 🔋</span></div>
+      <div class="ph-hd">
+        <div>
+          <div class="ph-store">贝增小馆 · 中关村店</div>
+          <h2>厨房实时</h2>
+        </div>
+        <span class="ph-live"><i></i>实时</span>
+      </div>
+      <div class="ph-kpis">
+        <div class="pk"><span>在制单</span><b>${st.cooking.length}</b></div>
+        <div class="pk"><span>齐单待取</span><b>${st.ready.length}</b></div>
+        <div class="pk ${st.overdue ? 'bad' : ''}"><span>超时中</span><b>${st.overdue}</b></div>
+        <div class="pk"><span>最长等待</span><b>${fmt(st.maxWait)}</b></div>
+        <div class="pk wide"><span>今日平均出餐</span><b>${st.deliv.length ? fmt(st.avgSec) : '--:--'}</b><em>已出 ${st.deliv.length} 单 · 超时率 ${Math.round(st.lateRate * 100)}%</em></div>
+      </div>
+    </div>
+
+    <section class="ph-sec" id="ph-ai">
+      <div class="ph-sec-hd"><span>✦ AI 厨房助手</span><button class="ph-mini ${S.ai ? 'on' : ''}" data-act="ai">${S.ai ? '已开启' : '已关闭'}</button></div>
+      ${S.ai
+        ? `<div class="ph-ai-list">${alerts.slice(0, 4).map(a => `<div class="ph-ai-item ${a.level}">${a.text}</div>`).join('')}</div>
+           <div class="ph-ai-foot">基于在制单、档口排队与历史出餐数据实时测算，随出餐情况自动刷新</div>`
+        : `<div class="ph-off">AI 预警已关闭。开启后可见超时预测、档口积压和慢菜提醒。</div>`}
+    </section>
+
+    <section class="ph-sec">
+      <div class="ph-sec-hd"><span>在制订单</span><em>按紧急度</em></div>
+      ${tks.length ? `<div class="ph-tks">${tks.map(t => {
+        const e = P[t.id];
+        const el = (Date.now() - t.createdAt) / 1000;
+        const miss = t.items.filter(i => !i.done).map(i => i.name);
+        const tcls = e.status === 'late' ? 'bad' : (e.status === 'risk' || e.status === 'watch') ? 'warn' : '';
+        return `<div class="ph-tk"><span class="dot ${e.status}"></span><b>${t.table}</b><span class="pn">#${t.no} ${t.type}</span><em>${miss.slice(0, 2).join('、')}${miss.length > 2 ? ' 等' + miss.length + '道' : ''}</em><span class="t ${tcls}">${fmt(el)}</span></div>`;
+      }).join('')}</div>` : '<div class="ph-off">当前没有在制订单</div>'}
+    </section>
+
+    <section class="ph-sec" id="ph-st">
+      <div class="ph-sec-hd"><span>档口负荷</span><em>待出 ${totalQ} 道</em></div>
+      <div class="ph-load">
+        ${Object.keys(STATIONS).map(s => {
+          const n = q[s], pct = Math.round(n / maxQ * 100);
+          const lv = n >= 4 ? 'hot' : n >= 2 ? 'mid' : '';
+          return `<div class="ph-load-row"><span class="ph-load-name">${STATIONS[s].icon} ${s}</span><div class="ph-bar"><i class="${lv}" style="width:${n ? Math.max(pct, 8) : 0}%"></i></div><b>${n}</b></div>`;
+        }).join('')}
+      </div>
+      ${hot ? '<div class="ph-hint">⚠ 有档口积压 ≥4 道，可考虑临时抽调 1 人支援</div>' : ''}
+    </section>
+
+    <section class="ph-sec">
+      <div class="ph-sec-hd"><span>今日慢菜 TOP3</span><em>按已出餐数据</em></div>
+      ${slow.length
+        ? `<div class="ph-slow">${slow.map((d, i) => `<div class="ph-slow-row"><span class="rk">${i + 1}</span><span class="nm">${d.name}<em>${d.st}</em></span><b>${d.avg.toFixed(1)}′</b></div>`).join('')}</div>`
+        : '<div class="ph-off">暂无已出餐数据</div>'}
+    </section>
+
+    <section class="ph-sec">
+      <div class="ph-sec-hd"><span>快捷操作</span></div>
+      <div class="ph-quick">
+        <button data-act="urge-worst">催最慢的一单</button>
+        <button data-act="notify-chef">提醒厨师长</button>
+        <button data-act="ai">${S.ai ? '关闭 AI 预警' : '开启 AI 预警'}</button>
+      </div>
+    </section>
+    <div class="ph-foot">贝增小馆 · AI 共创版 2026.12 · 数据每 1 秒刷新</div>
+  `;
+}
+function renderPhoneKeepScroll() {
+  const sc = $('#phoneScreen'); if (!sc) return;
+  const top = sc.scrollTop;
+  renderPhone();
+  sc.scrollTop = top;
+}
+
+/* ---------------- 定时更新 ---------------- */
+function updateTimers() {
+  const now = Date.now();
+  document.querySelectorAll('[data-since]').forEach(el => {
+    const since = +el.dataset.since;
+    const sec = Math.max(0, (now - since) / 1000);
+    el.textContent = fmt(sec);
+    const limit = +el.dataset.limit || 0, warn = +el.dataset.warn || 0;
+    el.classList.toggle('tw', warn > 0 && sec >= warn && (!limit || sec < limit));
+    el.classList.toggle('to', limit > 0 && sec >= limit);
+  });
+  document.querySelectorAll('[data-bar-since]').forEach(el => {
+    const since = +el.dataset.barSince, limit = +el.dataset.barLimit || 1;
+    el.style.width = Math.min(100, (now - since) / 1000 / limit * 100).toFixed(1) + '%';
+  });
+  document.querySelectorAll('[data-new-until]').forEach(el => {
+    el.style.display = now < +el.dataset.newUntil ? '' : 'none';
+  });
+}
+
+function updateKitchenLive(P, st) {
+  document.querySelectorAll('#kitchenBoard .tk').forEach(card => {
+    const id = card.dataset.tk; const e = P[id]; if (!e) return;
+    card.dataset.risk = e.status;
+    const ai = card.querySelector('.tk-ai');
+    if (ai && S.ai) ai.innerHTML = aiChipHTML(e);
+  });
+  $('#kCooking').textContent = st.cooking.length;
+  $('#kReady').textContent = st.ready.length;
+  $('#kDeliv').textContent = st.deliv.length;
+  $('#kAvg').textContent = st.deliv.length ? fmt(st.avgSec) : '--:--';
+  $('#kOver').textContent = st.overdue;
+  $('#kOverBox').classList.toggle('alert', st.overdue > 0);
+}
+
+function updateExpoLive(P, st) {
+  $('#expoTip').innerHTML = expoTipText(P, st);
+  $('#ec1').textContent = st.cooking.length; $('#ec2').textContent = st.ready.length; $('#ec3').textContent = st.deliv.length;
+  $('#eh1').textContent = st.cooking.length; $('#eh2').textContent = st.ready.length;
+  document.querySelectorAll('#expoCooking .ex-card').forEach(card => {
+    const id = card.dataset.ex; const e = P[id]; if (!e) return;
+    card.dataset.risk = e.status;
+    const el = card.querySelector('[data-exai]');
+    if (el && S.ai) el.innerHTML = expoAiHTML(e);
+  });
+}
+
+/* ---------------- 渲染总入口 ---------------- */
+function render() {
+  document.body.classList.toggle('ai-off', !S.ai);
+  document.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', !!S[b.dataset.sw]));
+  renderKitchen();
+  renderExpo();
+  const sc = $('#phoneScreen');
+  const top = sc ? sc.scrollTop : 0;
+  renderPhone();
+  if (sc) sc.scrollTop = top;
+  updateTimers();
+}
+
+function syncView() {
+  const fallback = (window.innerWidth < 760) ? '#phone' : '#kitchen';
+  const h = (location.hash || fallback).replace('#', '');
+  const v = ['kitchen', 'expo', 'phone'].includes(h) ? h : 'kitchen';
+  S.view = v;
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'view-' + v));
+  document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === v));
+  if (v === 'phone') ensureQR();
+  render();
+}
+
+/* ---------------- 二维码 ---------------- */
+function ensureQR() {
+  if (S.qrDone) return;
+  const box = $('#qrBox'); if (!box) return;
+  const img = $('#qrImg');
+  if (img && img.complete && img.naturalWidth > 0) { S.qrDone = true; return; }
+  const url = location.href.split('#')[0] + '#phone';
+  try {
+    if (typeof qrcode === 'function') {
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      box.innerHTML = qr.createImgTag(4, 4, '店长端二维码');
+      S.qrDone = true;
+    } else {
+      box.innerHTML = '<div class="qr-fallback">二维码组件未加载，请直接在手机浏览器打开本页并切到「店长手机端」</div>';
+    }
+  } catch (err) {
+    box.innerHTML = '<div class="qr-fallback">二维码暂不可用，请直接在手机浏览器打开本页并切到「店长手机端」</div>';
+  }
+}
+
+/* ---------------- 声音 / 提示 ---------------- */
+let actx = null;
+function beep(kind) {
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime;
+    const seq = kind === 'new' ? [[880, 0], [1320, 0.13]] : kind === 'over' ? [[440, 0], [440, 0.18], [440, 0.36]] : [[1046, 0], [1568, 0.1]];
+    seq.forEach(([f, dt]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + dt);
+      g.gain.exponentialRampToValueAtTime(0.11, t0 + dt + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.15);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0 + dt); o.stop(t0 + dt + 0.18);
+    });
+  } catch (err) { /* 静默 */ }
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------------- 交互（事件委托） ---------------- */
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) { location.hash = go.dataset.go; return; }
+
+  if (e.target.classList && e.target.classList.contains('modal-mask')) {
+    $('#guideModal').hidden = true;
+    return;
+  }
+
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+
+  if (act === 'ai') { S.ai = !S.ai; toast(S.ai ? 'AI 预警已开启' : 'AI 预警已关闭'); render(); return; }
+  if (act === 'sound') { S.sound = !S.sound; if (S.sound) beep('new'); render(); return; }
+  if (act === 'auto') { S.auto = !S.auto; S.lastSpawn = Date.now(); toast(S.auto ? '模拟进单已恢复' : '模拟进单已暂停（可手动「＋ 来一单」）'); render(); return; }
+  if (act === 'new') {
+    const t = randomTicket();
+    if (t) { beep('new'); toast('新订单 · ' + t.table + ' · ' + t.items.reduce((a, i) => a + i.qty, 0) + ' 份'); render(); }
+    else toast('全部菜品已售罄，先在右侧点「恢复」');
+    return;
+  }
+  if (act === 'reset') {
+    S.tickets = []; S.seq = 1031; S.soldOut = new Set(); S.undo = []; S.filter = '全部';
+    S.beeped = new Set(); S.lastSpawn = Date.now(); S.nextGap = 8000;
+    seed();
+    toast('已重置为初始订单');
+    render();
+    return;
+  }
+  if (act === 'guide') { const m = $('#guideModal'); m.hidden = !m.hidden; return; }
+  if (act === 'filter') { S.filter = el.dataset.st; render(); return; }
+
+  if (act === 'item') {
+    const t = byId(el.dataset.id); if (!t) return;
+    const i = +el.dataset.i; const it = t.items[i]; if (!it) return;
+    if (it.done) {
+      it.done = false; it.doneAt = null; t.readyAt = null;
+      pushUndo({ type: 'item', id: t.id, i, to: true });
+    } else {
+      it.done = true; it.doneAt = Date.now();
+      pushUndo({ type: 'item', id: t.id, i, to: false });
+      if (allDone(t) && !t.readyAt) { t.readyAt = Date.now(); beep('ready'); toast(t.table + ' 已齐单 · 等待出餐口取走'); }
+    }
+    render();
+    return;
+  }
+
+  if (act === 'bump') {
+    const t = byId(el.dataset.id); if (!t) return;
+    const idxs = [];
+    t.items.forEach((it, i) => { if (!it.done && (S.filter === '全部' || it.st === S.filter)) idxs.push(i); });
+    if (!idxs.length) return;
+    const prevReadyAt = t.readyAt;
+    idxs.forEach(i => { t.items[i].done = true; t.items[i].doneAt = Date.now(); });
+    pushUndo({ type: 'batch', id: t.id, idxs, prevReadyAt });
+    if (allDone(t)) {
+      t.readyAt = Date.now(); beep('ready');
+      toast(t.table + ' 整单出餐 · 已推送到出餐口');
+    } else {
+      toast(t.table + ' 已出 ' + idxs.length + ' 道 · 还剩 ' + t.items.filter(x => !x.done).length + ' 道');
+    }
+    render();
+    return;
+  }
+
+  if (act === 'deliver') {
+    const t = byId(el.dataset.id); if (!t) return;
+    t.deliveredAt = Date.now();
+    pushUndo({ type: 'deliver', id: t.id });
+    const dur = (t.deliveredAt - t.createdAt) / 1000;
+    const over = dur > t.targetMin * 60;
+    beep('ready');
+    toast(`${t.table} 已交付 · 出餐用时 ${fmt(dur)}${over ? '（超时 ' + fmt(dur - t.targetMin * 60) + '）' : ' · 准时'}`);
+    render();
+    return;
+  }
+
+  if (act === 'urge') {
+    const t = byId(el.dataset.id); if (!t) return;
+    t.urgent = true; toast('已催单 · ' + t.table + ' · 厨师屏已置顶');
+    render();
+    return;
+  }
+
+  if (act === 'urge-worst') {
+    const P = predictions(); const st = stats();
+    let worst = null;
+    st.cooking.forEach(t => {
+      const e = P[t.id]; if (!e) return;
+      const score = (e.overdueNow > 0 ? e.overdueNow * 2 : 0) + e.lateSec;
+      if (!worst || score > worst.score) worst = { t, score };
+    });
+    if (!worst) { toast('当前没有在制订单'); return; }
+    worst.t.urgent = true;
+    toast('已催单 · ' + worst.t.table + ' · 已置顶到厨师屏');
+    render();
+    return;
+  }
+  if (act === 'notify-chef') { toast('已通知厨师长 · 张师傅'); return; }
+
+  if (act === 'recall') {
+    const u = S.undo.pop();
+    if (!u) { toast('没有可召回的记录'); return; }
+    if (u.type === 'item') {
+      const t = byId(u.id);
+      if (t) { t.items[u.i].done = u.to; t.items[u.i].doneAt = u.to ? Date.now() : null; if (!u.to) t.readyAt = null; }
+      toast('已召回上一动作');
+    } else if (u.type === 'batch') {
+      const t = byId(u.id);
+      if (t) { u.idxs.forEach(i => { t.items[i].done = false; t.items[i].doneAt = null; }); t.readyAt = u.prevReadyAt; }
+      toast('已召回上一单');
+    } else if (u.type === 'deliver') {
+      const t = byId(u.id);
+      if (t) { t.deliveredAt = null; t.readyAt = t.readyAt || Date.now(); }
+      toast('已召回已交付订单');
+    }
+    render();
+    return;
+  }
+
+  if (act === 'soldout') {
+    const d = el.dataset.dish; S.soldOut.add(d);
+    toast(MENU_MAP[d].name + ' 已标记售罄 · 新订单不再出现');
+    render();
+    return;
+  }
+  if (act === 'restore') {
+    const d = el.dataset.dish; S.soldOut.delete(d);
+    toast(MENU_MAP[d].name + ' 已恢复售卖');
+    render();
+    return;
+  }
+
+  if (act === 'ph-tab') {
+    document.querySelectorAll('.ptab').forEach(b => b.classList.toggle('on', b === el));
+    const sec = document.getElementById(el.dataset.sec);
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+});
+
+/* ---------------- 主循环 ---------------- */
+let tickN = 0;
+function loop() {
+  const now = Date.now();
+  tickN++;
+  $('#clock').textContent = hhmmss(now);
+  const ck = document.querySelector('[data-clock]'); if (ck) ck.textContent = hhmm(now);
+  updateTimers();
+
+  const P = predictions();
+  const st = stats();
+
+  for (const t of st.cooking) {
+    const e = P[t.id];
+    if (e && e.overdueNow > 0 && !S.beeped.has(t.id)) { S.beeped.add(t.id); beep('over'); }
+  }
+
+  if (S.view === 'kitchen') {
+    updateKitchenLive(P, st);
+    if (tickN % 4 === 0) renderAiFeed();
+  } else if (S.view === 'expo') {
+    updateExpoLive(P, st);
+  } else if (S.view === 'phone' && tickN % 2 === 0) {
+    renderPhoneKeepScroll();
+  }
+
+  if (S.auto && now - S.lastSpawn > S.nextGap && st.cooking.length < 9) {
+    S.lastSpawn = now;
+    S.nextGap = 7000 + Math.random() * 5000;
+    const t = randomTicket();
+    if (t) {
+      beep('new');
+      toast('新订单 · ' + t.table + ' · ' + t.items.reduce((a, i) => a + i.qty, 0) + ' 份');
+      render();
+    }
+  }
+}
+
+/* ---------------- 启动 ---------------- */
+seed();
+window.addEventListener('hashchange', syncView);
+syncView();
+setInterval(loop, 500);
+</script>
+</body>
+</html>
